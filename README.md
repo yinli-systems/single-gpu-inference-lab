@@ -12,6 +12,8 @@ covers NVIDIA L20 and A100 systems, with a separate 2× RTX 4090 DP/EP track.
 
 ## Selected results
 
+**56–340 ms → 1.2–3.1 ms MAE** for geometry-aware prefill cost prediction across seven model/GPU datasets; **0.67× → 0.95–0.96×** of the no-logprobs serving baseline for the measured L20 sampled-token path. Better cost prediction did not improve real-trace scheduler goodput.
+
 | Work | Finding | Evidence and boundary |
 |---|---|---|
 | **Prefill cost geometry** | Swapping request-level chunk/KV pairings while preserving aggregate state changes measured step time by **7–55 ms**. Aggregate token counts alone cannot identify that cost. | [Report](docs/when-token-budgets-lie.md) · [pairing-swap experiments](benchmarks/results/prefill-pairing-swap/README.md). Dense Qwen models on the recorded hardware; not a universal latency law. |
@@ -24,10 +26,11 @@ contains the remaining kernel, beam-search, KV-prefetch, and multi-GPU studies.
 
 ## Upstream work
 
-| Change | Status at the 2026-09-28 review | Entry point |
+| Change | Upstream status (2026-12-03) | Entry point |
 |---|---|---|
 | Sampled-token logprob fast path | Open PR; measured local serving result, not a merged feature | [vLLM #57442](https://github.com/vllm-project/vllm/pull/57442) |
-| Integer token IDs for generate logprobs | Open PR; protocol/correctness change, not a speed claim | [vLLM #58181](https://github.com/vllm-project/vllm/pull/58181) |
+| Integer token IDs for generate logprobs | Merged 2026-10-06; protocol/correctness change, not a speed claim | [vLLM #58181](https://github.com/vllm-project/vllm/pull/58181) |
+| Endpoint-specific generate/derender logprob parity | Merged 2026-10-15; PR reports 215 → 0 mismatches over 1,632 comparable positions | [vLLM #59518](https://github.com/vllm-project/vllm/pull/59518) |
 | Request-free CPU→GPU KV prefetch | Open PR; reserve-gated execution primitive, not a universal admission policy | [vLLM #58198](https://github.com/vllm-project/vllm/pull/58198) |
 
 [All local upstream artifacts](upstream/README.md) · [Current experiment status](docs/experiment-status.md)
